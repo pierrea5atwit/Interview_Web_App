@@ -10,13 +10,13 @@ pinned: false
 
 # InterviewAI Coach
 
-Practice interview answers. Get scored instantly. Land the job.
+Practice interview answers and get them scored.
 
 ## What it does
 
 - **Record** your answer directly in the browser — auto-stops after 5 seconds of silence
 - **Transcribe** on the server using `faster-whisper` — no third-party audio API
-- **Score** across 5 categories (Clarity, Conciseness, Structure, Confidence, Relevance) via Ollama → HuggingFace → rule-based fallback
+- **Score** across 5 categories (Clarity, Conciseness, Structure, Confidence, Relevance) with a HuggingFace model, or a rule-based fallback
 - **Track** your best responses (score 7.0+) with a built-in response library
 
 ## Stack
@@ -26,7 +26,7 @@ Practice interview answers. Get scored instantly. Land the job.
 | Frontend | React 18 + Vite (served as static files) |
 | Backend | FastAPI + Uvicorn (port 7860) |
 | Transcription | faster-whisper (local, no OpenAI API) |
-| LLM scoring | Ollama → HuggingFace → rule-based fallback |
+| LLM scoring | HuggingFace inference → rule-based fallback |
 | Storage | JSON files (no database) |
 
 ## Quick start (local)
@@ -47,13 +47,7 @@ uvicorn backend.app.main:app --reload --port 7860
 
 Open http://localhost:7860
 
-**Optional — local LLM scoring:**
-```bash
-# Install from https://ollama.com
-ollama serve && ollama pull llama3.2
-```
-
-Without Ollama, scoring falls back to a rule-based engine automatically.
+With `HF_TOKEN` set, the transcript of your answer is sent to HuggingFace for scoring. Audio is not. Without a token, scoring runs on built-in rules.
 
 ## Project structure
 
@@ -73,7 +67,7 @@ backend/app/
   main.py               FastAPI app — REST API + serves React dist
   services/
     transcription.py    faster-whisper local STT
-    scoring.py          Ollama → HuggingFace → rule-based scoring chain
+    scoring.py          HuggingFace → rule-based scoring
     filler.py           Filler word detection
     responses.py        JSON storage for best responses
 
@@ -88,8 +82,6 @@ Dockerfile              Multi-stage: Node builds React → Python runs FastAPI
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `TRANSCRIPTION_MODEL` | `base` | faster-whisper model: `tiny` `base` `small` `medium` |
-| `OLLAMA_MODEL` | `llama3.2` | Ollama model name |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
 | `HF_TOKEN` | _(empty)_ | HuggingFace token for cloud LLM fallback |
 | `BEST_RESPONSE_MIN_SCORE` | `7.0` | Minimum score (0–10) to offer saving |
 | `SILENCE_THRESHOLD_SECONDS` | `5.0` | Silence duration before recording auto-stops |
@@ -111,3 +103,7 @@ BEST_RESPONSE_MIN_SCORE = 7.0
 ## Hosting
 
 See [HOSTING.md](HOSTING.md) for Fly.io, Render, and Railway deployment guides.
+
+## License
+
+MIT
